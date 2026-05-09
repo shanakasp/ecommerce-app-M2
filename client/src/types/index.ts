@@ -1,5 +1,7 @@
 export interface Product {
-  _id: string;
+  id: string;
+  /** Legacy Mongo / old cart payloads */
+  _id?: string;
   name: string;
   slug: string;
   description?: string;
@@ -9,11 +11,12 @@ export interface Product {
   inStock?: boolean;
   featured?: boolean;
   category?: Category;
-  brand?: { _id: string; name: string };
+  brand?: { id: string; _id?: string; name: string };
 }
 
 export interface Category {
-  _id: string;
+  id: string;
+  _id?: string;
   name: string;
   slug: string;
   image?: string;
@@ -45,7 +48,13 @@ export interface Order {
   shipping?: number;
   tax?: number;
   total: number;
-  shippingAddress?: Address & { email?: string };
+  /** Street line when returned from Prisma; legacy nested object otherwise */
+  shippingAddress?: string | (Address & { email?: string });
+  shippingFullName?: string;
+  shippingEmail?: string;
+  shippingCity?: string;
+  shippingPostalCode?: string;
+  shippingCountry?: string;
   createdAt?: string;
   status?: string;
 }
@@ -59,7 +68,8 @@ export interface OrderItem {
 }
 
 export interface Review {
-  _id: string;
+  id: string;
+  _id?: string;
   rating: number;
   comment: string;
   name?: string;

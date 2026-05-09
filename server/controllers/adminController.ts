@@ -29,7 +29,7 @@ export const getStats = async (
     const totalRevenue = revenueResult._sum.total ?? 0;
     const lowStockProducts = await prisma.product.findMany({
       where: { inStock: false },
-      select: { name: true, slug: true },
+      select: { id: true, name: true, slug: true },
       take: 5,
     });
     const statusMap: Record<string, number> = { pending: 0, paid: 0, shipped: 0, delivered: 0 };

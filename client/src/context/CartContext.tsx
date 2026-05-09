@@ -1,5 +1,6 @@
 import { createContext, useContext, useReducer, useCallback, useEffect, type ReactNode } from 'react';
 import type { CartItem, Product } from '../types';
+import { entityId } from '../lib/entityId';
 
 type CartState = { items: CartItem[] };
 
@@ -22,12 +23,15 @@ const CartContext = createContext<{
 const cartReducer = (state: CartState, action: CartAction): CartState => {
   switch (action.type) {
     case 'ADD_ITEM': {
-      const existing = state.items.find((i) => i.product._id === action.payload.product._id);
+      const pid = entityId(action.payload.product);
+      if (!pid) return state;
+      const product: Product = { ...action.payload.product, id: pid };
+      const existing = state.items.find((i) => entityId(i.product) === pid);
       if (existing) {
         return {
           ...state,
           items: state.items.map((i) =>
-            i.product._id === action.payload.product._id
+            entityId(i.product) === pid
               ? { ...i, quantity: i.quantity + (action.payload.quantity ?? 1) }
               : i
           ),
@@ -35,18 +39,18 @@ const cartReducer = (state: CartState, action: CartAction): CartState => {
       }
       return {
         ...state,
-        items: [...state.items, { ...action.payload, quantity: action.payload.quantity ?? 1 }],
+        items: [...state.items, { product, quantity: action.payload.quantity ?? 1 }],
       };
     }
     case 'REMOVE_ITEM':
-      return { ...state, items: state.items.filter((i) => i.product._id !== action.payload) };
+      return { ...state, items: state.items.filter((i) => entityId(i.product) !== action.payload) };
     case 'UPDATE_QUANTITY': {
       if (action.payload.quantity < 1)
-        return { ...state, items: state.items.filter((i) => i.product._id !== action.payload.id) };
+        return { ...state, items: state.items.filter((i) => entityId(i.product) !== action.payload.id) };
       return {
         ...state,
         items: state.items.map((i) =>
-          i.product._id === action.payload.id ? { ...i, quantity: action.payload.quantity } : i
+          entityId(i.product) === action.payload.id ? { ...i, quantity: action.payload.quantity } : i
         ),
       };
     }
@@ -62,7 +66,18 @@ const getStoredCart = (): CartState => {
     const raw = localStorage.getItem('ecommerce-cart');
     if (!raw) return { items: [] };
     const parsed = JSON.parse(raw) as { items?: CartItem[] };
-    return { items: Array.isArray(parsed.items) ? parsed.items : [] };
+    const rawItems = Array.isArray(parsed.items) ? parsed.items : [];
+    const items = rawItems
+      .map((row) => {
+        const id = entityId(row.product);
+        if (!id) return null;
+        return {
+          ...row,
+          product: { ...row.product, id } as Product,
+        } satisfies CartItem;
+      })
+      .filter((x): x is CartItem => x != null);
+    return { items };
   } catch {
     return { items: [] };
   }
@@ -76,6 +91,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [state.items]);
 
   const addToCart = useCallback((product: Product, quantity = 1) => {
+    if (!entityId(product)) return;
     dispatch({ type: 'ADD_ITEM', payload: { product, quantity } });
   }, []);
 

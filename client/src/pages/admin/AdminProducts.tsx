@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { getProducts, getCategories, adminDeleteProduct } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
 import ConfirmModal from '../../components/admin/ConfirmModal';
+import { entityId } from '../../lib/entityId';
 import type { Product, Category } from '../../types';
 
 export default function AdminProducts() {
@@ -78,7 +79,7 @@ export default function AdminProducts() {
         />
         <select value={categoryFilter} onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }} className="input w-40 py-2 text-sm">
           <option value="">All categories</option>
-          {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+          {categories.map((c) => <option key={entityId(c)} value={entityId(c)}>{c.name}</option>)}
         </select>
         <select value={stockFilter} onChange={(e) => { setStockFilter(e.target.value as 'all' | 'in' | 'out'); setPage(1); }} className="input w-36 py-2 text-sm">
           <option value="all">All stock</option>
@@ -105,7 +106,7 @@ export default function AdminProducts() {
               </thead>
               <tbody className="divide-y divide-surface-200 bg-white">
                 {products.map((p) => (
-                  <tr key={p._id}>
+                  <tr key={entityId(p)}>
                     <td className="px-4 py-3">
                       <div className="font-medium text-surface-900">{p.name}</div>
                       <div className="text-xs text-surface-500">{p.slug}</div>
@@ -117,10 +118,10 @@ export default function AdminProducts() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Link to={`/admin/products/${p._id}`} className="text-sm font-medium text-primary-600 hover:text-primary-700 mr-3">
+                      <Link to={`/admin/products/${entityId(p)}`} className="text-sm font-medium text-primary-600 hover:text-primary-700 mr-3">
                         Edit
                       </Link>
-                      <button type="button" onClick={() => setDeleteTarget({ id: p._id, name: p.name })} className="text-sm text-red-600 hover:text-red-700">
+                      <button type="button" onClick={() => setDeleteTarget({ id: entityId(p), name: p.name })} className="text-sm text-red-600 hover:text-red-700">
                         Delete
                       </button>
                     </td>

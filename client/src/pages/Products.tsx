@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'react';
-import { motion } from 'framer-motion';
 import { getProducts, getCategories } from '../api/client';
 import ProductCard from '../components/ProductCard';
-import { pageTransitionVariants, fadeInUpVariants, containerVariants, itemVariants } from '../utils/animations';
+import { entityId } from '../lib/entityId';
 import type { PaginatedProducts, Category } from '../types';
 
 export default function Products() {
@@ -44,45 +43,17 @@ export default function Products() {
   ];
 
   return (
-    <motion.div 
-      className="min-h-screen"
-      variants={pageTransitionVariants}
-      initial="initial"
-      animate="animate"
-      exit="exit"
-    >
+    <div className="animate-fade-in min-h-screen">
       {/* Hero header */}
-      <motion.section 
-        className="relative overflow-hidden border-b border-surface-200/80 bg-surface-900 text-white"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
-      >
+      <section className="relative overflow-hidden border-b border-surface-200/80 bg-surface-900 text-white">
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(255,255,255,0.06),transparent)]" />
         <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iNjAiIHZpZXdCb3g9IjAgMCA2MCA2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZyBmaWxsPSJub25lIiBmaWxsLXJ1bGU9ImV2ZW5vZGQiPjxnIGZpbGw9IiNmZmYiIGZpbGwtb3BhY2l0eT0iMC4wMiI+PHBhdGggZD0iTTM2IDM0djItSDI0di0yaDEyem0wLTR2Mkg0VjMwaDMyeiIvPjwvZz48L2c+PC9zdmc+')] opacity-60" />
         <div className="page-container relative py-12 lg:py-16">
-          <motion.p 
-            className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70"
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            Catalog
-          </motion.p>
-          <motion.h1 
-            className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white/70 animate-slide-up">Catalog</p>
+          <h1 className="mt-3 font-display text-3xl font-extrabold tracking-tight sm:text-4xl lg:text-5xl animate-slide-up animation-fill-both animate-delay-100">
             All products
-          </motion.h1>
-          <motion.p 
-            className="mt-3 max-w-xl text-base text-white/80 font-medium"
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.3 }}
-          >
+          </h1>
+          <p className="mt-3 max-w-xl text-base text-white/80 font-medium animate-slide-up animation-fill-both animate-delay-200">
             {!loading && !error ? (
               <>
                 <span className="font-bold text-white">{data.total}</span>
@@ -91,27 +62,17 @@ export default function Products() {
             ) : (
               'Discover our full range. Filter by category or search to find what you need.'
             )}
-          </motion.p>
+          </p>
         </div>
-      </motion.section>
+      </section>
 
       {/* Category pills - quick filter */}
       {categories.length > 0 && (
-        <motion.section 
-          className="border-b border-surface-200/80 bg-white"
-          initial={{ opacity: 0, y: -10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.3 }}
-        >
+        <section className="border-b border-surface-200/80 bg-white">
           <div className="page-container py-4">
-            <motion.div 
-              className="flex flex-wrap items-center gap-2"
-              variants={containerVariants}
-              initial="hidden"
-              animate="visible"
-            >
+            <div className="flex flex-wrap items-center gap-2">
               <span className="mr-2 text-xs font-semibold uppercase tracking-wider text-surface-500">Shop by:</span>
-              <motion.button
+              <button
                 type="button"
                 onClick={() => { setCategory(''); setPage(1); }}
                 className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${
@@ -119,32 +80,26 @@ export default function Products() {
                     ? 'bg-surface-900 text-white shadow-md'
                     : 'bg-surface-100 text-surface-600 hover:bg-surface-200 hover:text-surface-900'
                 }`}
-                variants={itemVariants}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
               >
                 All
-              </motion.button>
+              </button>
               {categories.map((c) => (
-                <motion.button
-                  key={c._id}
+                <button
+                  key={entityId(c)}
                   type="button"
-                  onClick={() => { setCategory(c._id); setPage(1); }}
+                  onClick={() => { setCategory(entityId(c)); setPage(1); }}
                   className={`rounded-full px-4 py-2 text-sm font-semibold transition-all ${
-                    category === c._id
+                    category === entityId(c)
                       ? 'bg-surface-900 text-white shadow-md'
                       : 'bg-surface-100 text-surface-600 hover:bg-surface-200 hover:text-surface-900'
                   }`}
-                  variants={itemVariants}
-                  whileHover={{ scale: 1.05 }}
-                  whileTap={{ scale: 0.95 }}
                 >
                   {c.name}
-                </motion.button>
+                </button>
               ))}
-            </motion.div>
+            </div>
           </div>
-        </motion.section>
+        </section>
       )}
 
       <div className="page-container py-8 lg:py-10">
@@ -159,7 +114,7 @@ export default function Products() {
                     <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" /></svg>
                   </span>
                   <div>
-                    <h2 className="font-display text-lg font-bold text-surface-400">Refine results</h2>
+                    <h2 className="font-display text-lg font-bold text-surface-900">Refine results</h2>
                     <p className="text-xs font-medium text-surface-500">Search, filter & sort</p>
                   </div>
                 </div>
@@ -199,7 +154,7 @@ export default function Products() {
                   >
                     <option value="">All categories</option>
                     {categories.map((c) => (
-                      <option key={c._id} value={c._id}>{c.name}</option>
+                      <option key={entityId(c)} value={entityId(c)}>{c.name}</option>
                     ))}
                   </select>
                 </div>
@@ -283,12 +238,7 @@ export default function Products() {
             {!loading && !error && data.products.length > 0 && (
               <>
                 {/* Results toolbar */}
-                <motion.div 
-                  className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-surface-200/80 bg-white px-5 py-4 shadow-sm"
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.2 }}
-                >
+                <div className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-surface-200/80 bg-white px-5 py-4 shadow-sm">
                   <p className="text-sm font-medium text-surface-600">
                     <span className="font-bold text-surface-900">{data.products.length}</span>
                     {data.total > data.products.length && ` of ${data.total}`} products
@@ -310,65 +260,48 @@ export default function Products() {
                       ))}
                     </select>
                   </div>
-                </motion.div>
-                <motion.div 
-                  className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3"
-                  variants={containerVariants}
-                  initial="hidden"
-                  whileInView="visible"
-                  viewport={{ once: true, margin: "-100px" }}
-                >
-                  {data.products.map((product) => (
-                    <motion.div key={product._id} variants={itemVariants}>
+                </div>
+                <div className="grid gap-8 sm:grid-cols-2 xl:grid-cols-3">
+                  {data.products.map((product, i) => (
+                    <div
+                      key={entityId(product)}
+                      className="animate-fade-in"
+                      style={{ animationDelay: `${Math.min(i * 60, 400)}ms` }}
+                    >
                       <ProductCard product={product} />
-                    </motion.div>
+                    </div>
                   ))}
-                </motion.div>
+                </div>
                 {data.pages > 1 && (
-                  <motion.nav 
-                    className="mt-16 flex flex-wrap items-center justify-center gap-2" 
-                    aria-label="Pagination"
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                  >
-                    <motion.button
+                  <nav className="mt-16 flex flex-wrap items-center justify-center gap-2" aria-label="Pagination">
+                    <button
                       type="button"
                       onClick={() => setPage((p) => Math.max(1, p - 1))}
                       disabled={page <= 1}
                       className="flex h-12 min-w-[7rem] items-center justify-center gap-2 rounded-2xl border-2 border-surface-200 bg-white px-5 text-sm font-bold text-surface-700 transition-all hover:border-surface-300 hover:bg-surface-50 hover:shadow-md disabled:pointer-events-none disabled:opacity-50"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
                     >
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                       Previous
-                    </motion.button>
-                    <motion.span 
-                      className="flex h-12 items-center rounded-2xl bg-surface-100 px-6 text-sm font-bold text-surface-800"
-                      initial={{ scale: 0.8 }}
-                      whileInView={{ scale: 1 }}
-                      viewport={{ once: true }}
-                    >
+                    </button>
+                    <span className="flex h-12 items-center rounded-2xl bg-surface-100 px-6 text-sm font-bold text-surface-800">
                       {page} / {data.pages}
-                    </motion.span>
-                    <motion.button
+                    </span>
+                    <button
                       type="button"
                       onClick={() => setPage((p) => Math.min(data.pages, p + 1))}
                       disabled={page >= data.pages}
                       className="flex h-12 min-w-[7rem] items-center justify-center gap-2 rounded-2xl border-2 border-surface-200 bg-white px-5 text-sm font-bold text-surface-700 transition-all hover:border-surface-300 hover:bg-surface-50 hover:shadow-md disabled:pointer-events-none disabled:opacity-50"
-                      whileHover={{ scale: 1.05 }}
-                      whileTap={{ scale: 0.95 }}
                     >
                       Next
                       <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" /></svg>
-                    </motion.button>
-                  </motion.nav>
+                    </button>
+                  </nav>
                 )}
               </>
             )}
           </div>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }

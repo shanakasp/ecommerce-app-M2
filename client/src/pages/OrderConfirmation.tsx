@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getOrder } from '../api/client';
+import { getNormalizedOrderShipping } from '../lib/orderShipping';
 import type { Order } from '../types';
 
 export default function OrderConfirmation() {
@@ -37,9 +38,8 @@ export default function OrderConfirmation() {
     );
   }
 
-  const shippingEmail = order.shippingAddress && 'email' in order.shippingAddress
-    ? order.shippingAddress.email
-    : undefined;
+  const shipping = getNormalizedOrderShipping(order);
+  const shippingEmail = shipping?.email;
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 sm:px-6 lg:px-8 animate-fade-in">
@@ -54,7 +54,9 @@ export default function OrderConfirmation() {
           Thanks for your order. Your order ID is <strong>{order.orderId}</strong>.
         </p>
         <p className="mt-1 text-sm text-surface-500">
-          A confirmation email has been sent to {shippingEmail}.
+          {shippingEmail
+            ? <>A confirmation email has been sent to <strong>{shippingEmail}</strong>.</>
+            : "We've saved your order details."}
         </p>
         <div className="mt-8 rounded-xl bg-surface-50 p-6 text-left">
           <h2 className="font-semibold text-surface-900">Order summary</h2>

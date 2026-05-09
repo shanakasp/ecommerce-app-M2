@@ -2,6 +2,7 @@ import { useState, FormEvent, ChangeEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { createOrder } from '../api/client';
+import { entityId } from '../lib/entityId';
 import type { ShippingAddressForm } from '../types';
 
 const initialAddress: ShippingAddressForm = {
@@ -34,12 +35,17 @@ export default function Checkout() {
     setLoading(true);
     try {
       const orderItems = items.map((i) => ({
-        product: i.product._id,
+        product: entityId(i.product),
         name: i.product.name,
         price: i.product.price,
         quantity: i.quantity,
         image: i.product.image,
       }));
+      if (orderItems.some((row) => !row.product)) {
+        setError('Your cart has invalid items. Clear the cart and add products again.');
+        setLoading(false);
+        return;
+      }
       const order = await createOrder({
         items: orderItems,
         subtotal,
@@ -152,7 +158,7 @@ export default function Checkout() {
             <h2 className="font-semibold text-surface-900">Order summary</h2>
             <ul className="mt-4 space-y-2 border-b border-surface-200 pb-4">
               {items.map((item) => (
-                <li key={item.product._id} className="flex justify-between text-sm">
+                <li key={entityId(item.product)} className="flex justify-between text-sm">
                   <span className="text-surface-600">
                     {item.product.name} × {item.quantity}
                   </span>

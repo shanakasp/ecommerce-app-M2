@@ -56,12 +56,8 @@ export default function Contact() {
   return (
     <div className="page-container py-12 lg:py-16 animate-fade-in">
       <div className="mx-auto max-w-4xl">
-        <div className="text-center mb-12">
-          <div className="section-divider mx-auto mb-4" aria-hidden />
-          <p className="section-label-accent mb-2">Get in touch</p>
-          <h1 className="section-heading mb-4">Contact us</h1>
-          <p className="section-subheading max-w-2xl mx-auto">We typically respond within 24 hours. Have a question about our products or need support? We're here to help.</p>
-        </div>
+        <h1 className="section-heading">Contact us</h1>
+        <p className="section-subheading">We typically respond within 24 hours.</p>
 
         <div className="mt-12 grid gap-10 lg:grid-cols-2">
           <div className="card-elevated p-6 lg:p-8">
@@ -103,7 +99,7 @@ export default function Contact() {
                   className="input mt-1 resize-none"
                 />
               </div>
-              <button type="submit" disabled={sending} className="btn-primary px-4 py-2">
+              <button type="submit" disabled={sending} className="btn-primary">
                 {sending ? 'Sending…' : 'Send message'}
               </button>
             </form>

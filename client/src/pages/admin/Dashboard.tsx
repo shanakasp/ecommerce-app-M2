@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { adminGetStats } from '../../api/client';
+import { entityId } from '../../lib/entityId';
 import type { Order } from '../../types';
 
 interface Stats {
@@ -12,7 +13,7 @@ interface Stats {
   ordersToday: number;
   ordersThisWeek: number;
   lowStockCount: number;
-  lowStockProducts: Array<{ _id: string; name: string; slug: string }>;
+  lowStockProducts: Array<{ id: string; _id?: string; name: string; slug: string }>;
   ordersByStatus?: Record<string, number>;
 }
 
@@ -175,9 +176,9 @@ export default function AdminDashboard() {
               ) : (
                 <ul className="space-y-2">
                   {stats.lowStockProducts.map((p) => (
-                    <li key={p._id} className="flex items-center justify-between rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2.5">
+                    <li key={entityId(p)} className="flex items-center justify-between rounded-xl border border-amber-200/80 bg-amber-50/50 px-3 py-2.5">
                       <span className="text-sm font-semibold text-surface-900 truncate max-w-[140px]">{p.name}</span>
-                      <Link to={`/admin/products/${p._id}`} className="text-sm font-semibold text-primary-700 hover:text-primary-800 shrink-0">Restock</Link>
+                      <Link to={`/admin/products/${entityId(p)}`} className="text-sm font-semibold text-primary-700 hover:text-primary-800 shrink-0">Restock</Link>
                     </li>
                   ))}
                 </ul>

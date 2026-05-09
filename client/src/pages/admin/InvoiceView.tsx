@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { adminGetOrder } from '../../api/client';
+import { getNormalizedOrderShipping } from '../../lib/orderShipping';
 import type { Order } from '../../types';
 
 export default function InvoiceView() {
@@ -32,7 +33,7 @@ export default function InvoiceView() {
     );
   }
 
-  const addr = order.shippingAddress;
+  const addr = getNormalizedOrderShipping(order);
 
   return (
     <div className="space-y-6">
@@ -55,9 +56,10 @@ export default function InvoiceView() {
             <h3 className="text-xs font-semibold uppercase text-surface-500">Bill to</h3>
             {addr && (
               <p className="mt-2 text-surface-900">
-                {addr.fullName}<br />
-                {addr.email}<br />
-                {addr.address}, {addr.city} {addr.postalCode} {addr.country}
+                {addr.fullName}
+                <br />
+                {addr.email ? <>{addr.email}<br /></> : null}
+                {[addr.address, addr.city, addr.postalCode, addr.country].filter(Boolean).join(', ')}
               </p>
             )}
           </div>

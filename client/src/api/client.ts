@@ -227,7 +227,8 @@ export async function adminUpdateSettings(body: Partial<AdminSettings>): Promise
   return api.put('/admin/settings', body);
 }
 export interface Brand {
-  _id: string;
+  id: string;
+  _id?: string;
   name: string;
   slug: string;
   description?: string;

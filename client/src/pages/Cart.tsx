@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
+import { entityId } from '../lib/entityId';
 
 export default function Cart() {
   const { items, removeFromCart, updateQuantity, subtotal, itemCount } = useCart();
@@ -27,9 +28,10 @@ export default function Cart() {
         {items.map((item) => {
           const product = item.product;
           if (!product) return null;
+          const pid = entityId(product);
           return (
             <div
-              key={product._id}
+              key={pid}
               className="card-elevated flex flex-col gap-4 p-5 sm:flex-row sm:items-center"
             >
               <div className="h-24 w-24 flex-shrink-0 overflow-hidden rounded-xl bg-surface-100">
@@ -56,7 +58,7 @@ export default function Cart() {
                 <div className="flex items-center rounded-lg border border-surface-300">
                   <button
                     type="button"
-                    onClick={() => updateQuantity(product._id, item.quantity - 1)}
+                    onClick={() => updateQuantity(pid, item.quantity - 1)}
                     className="flex h-10 w-10 items-center justify-center text-surface-600 hover:bg-surface-100"
                   >
                     −
@@ -64,7 +66,7 @@ export default function Cart() {
                   <span className="w-10 text-center text-sm font-medium">{item.quantity}</span>
                   <button
                     type="button"
-                    onClick={() => updateQuantity(product._id, item.quantity + 1)}
+                    onClick={() => updateQuantity(pid, item.quantity + 1)}
                     className="flex h-10 w-10 items-center justify-center text-surface-600 hover:bg-surface-100"
                   >
                     +
@@ -75,7 +77,7 @@ export default function Cart() {
                 </p>
                 <button
                   type="button"
-                  onClick={() => removeFromCart(product._id)}
+                  onClick={() => removeFromCart(pid)}
                   className="text-surface-400 hover:text-red-600"
                   aria-label="Remove"
                 >

@@ -4,6 +4,7 @@ import { getProductBySlug, getRelatedProducts, getReviews, createReview, toggleW
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
+import { entityId } from '../lib/entityId';
 import type { Product, Review } from '../types';
 
 export default function ProductDetail() {
@@ -28,7 +29,7 @@ export default function ProductDetail() {
         setProduct(p);
         if (p) {
           getRelatedProducts(slug).then(setRelated).catch(() => {});
-          getReviews(p._id).then(setReviews).catch(() => {});
+          getReviews(entityId(p)).then(setReviews).catch(() => {});
         }
       })
       .catch((e: Error) => setError(e.message))
@@ -38,14 +39,14 @@ export default function ProductDetail() {
   useEffect(() => {
     if (!user || !product) return;
     getWishlist()
-      .then((list) => setInWishlist(list.some((w) => w._id === product._id)))
+      .then((list) => setInWishlist(list.some((w) => entityId(w) === entityId(product))))
       .catch(() => {});
   }, [user, product]);
 
   const handleWishlist = async () => {
     if (!user || !product) return;
     try {
-      await toggleWishlist(product._id);
+      await toggleWishlist(entityId(product));
       setInWishlist((v) => !v);
     } catch (e) {
       console.error(e);
@@ -64,7 +65,10 @@ export default function ProductDetail() {
     if (!user || !product) return;
     setSubmittingReview(true);
     try {
-      const newReview = await createReview(product._id, { rating: reviewForm.rating, comment: reviewForm.comment });
+      const newReview = await createReview(entityId(product), {
+        rating: reviewForm.rating,
+        comment: reviewForm.comment,
+      });
       setReviews((prev) => [newReview, ...prev]);
       setReviewForm({ rating: 5, comment: '' });
     } catch (err) {
@@ -224,7 +228,7 @@ export default function ProductDetail() {
         <div className="mt-6 space-y-4">
           {reviews.length === 0 && !user && <p className="text-surface-500">No reviews yet. Sign in to leave one.</p>}
           {reviews.map((r) => (
-            <div key={r._id} className="rounded-2xl border border-surface-200 bg-surface-50/50 p-5">
+            <div key={entityId(r)} className="rounded-2xl border border-surface-200 bg-surface-50/50 p-5">
               <div className="flex items-center gap-2">
                 <span className="font-medium text-surface-900">{r.name}</span>
                 <span className="text-amber-600">★ {r.rating}</span>
@@ -240,7 +244,7 @@ export default function ProductDetail() {
           <h2 className="section-heading text-xl">You may also like</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((p) => (
-              <ProductCard key={p._id} product={p} />
+              <ProductCard key={entityId(p)} product={p} />
             ))}
           </div>
         </section>

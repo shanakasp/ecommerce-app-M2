@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { adminGetOrder, adminUpdateOrderStatus } from '../../api/client';
 import { useToast } from '../../context/ToastContext';
+import { getNormalizedOrderShipping } from '../../lib/orderShipping';
 import type { Order } from '../../types';
 
 const STATUS_OPTIONS = ['pending', 'paid', 'shipped', 'delivered'] as const;
@@ -49,7 +50,7 @@ export default function OrderDetail() {
     );
   }
 
-  const addr = order.shippingAddress;
+  const addr = getNormalizedOrderShipping(order);
 
   return (
     <div className="space-y-6">
@@ -92,7 +93,7 @@ export default function OrderDetail() {
             <div className="mt-4 text-sm text-surface-600">
               <p className="font-medium text-surface-900">{addr.fullName}</p>
               {addr.email && <p>{addr.email}</p>}
-              <p>{addr.address}, {addr.city} {addr.postalCode} {addr.country}</p>
+              <p>{[addr.address, addr.city, addr.postalCode, addr.country].filter(Boolean).join(', ')}</p>
             </div>
           ) : (
             <p className="mt-4 text-sm text-surface-500">No address on file.</p>

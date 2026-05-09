@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { getCategories, getProducts } from '../api/client';
 import ProductCard from '../components/ProductCard';
+import { entityId } from '../lib/entityId';
 import type { Category as CategoryType, PaginatedProducts } from '../types';
 
 export default function Category() {
@@ -19,7 +20,7 @@ export default function Category() {
         setLoading(false);
         return;
       }
-      getProducts({ category: cat._id, page: 1, limit: 24 })
+      getProducts({ category: entityId(cat), page: 1, limit: 24 })
         .then(setData)
         .finally(() => setLoading(false));
     }).catch(() => setLoading(false));
@@ -72,7 +73,7 @@ export default function Category() {
         ) : (
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {data.products.map((product) => (
-              <ProductCard key={product._id} product={product} />
+              <ProductCard key={entityId(product)} product={product} />
             ))}
           </div>
         )}

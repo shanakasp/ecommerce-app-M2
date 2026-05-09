@@ -16,6 +16,22 @@ export const createOrder = async (
   try {
     const { items, subtotal, shipping, tax, shippingAddress } = req.body;
     const total = (subtotal ?? 0) + (shipping ?? 0) + (tax ?? 0);
+    const productIds = items.map((it) => String(it.product).trim()).filter(Boolean);
+    if (productIds.length !== items.length) {
+      throw new AppError('Each order line must include a valid product id.', 400);
+    }
+    const found = await prisma.product.findMany({
+      where: { id: { in: productIds } },
+      select: { id: true },
+    });
+    const foundSet = new Set(found.map((p) => p.id));
+    const missing = productIds.filter((id) => !foundSet.has(id));
+    if (missing.length > 0) {
+      throw new AppError(
+        'One or more products are no longer available. Clear your cart, refresh the shop, and add items again.',
+        400
+      );
+    }
     const order = await prisma.order.create({
       data: {
         orderId: generateOrderId(),

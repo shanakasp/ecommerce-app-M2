@@ -1,10 +1,9 @@
 import { useState, useEffect, FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import { useCart } from '../context/CartContext';
 import { useAuth } from '../context/AuthContext';
 import { getCategories } from '../api/client';
-import { menuVariants, menuItemVariants, buttonVariants } from '../utils/animations';
+import { entityId } from '../lib/entityId';
 import type { Category } from '../types';
 
 export default function Header() {
@@ -32,13 +31,7 @@ export default function Header() {
       <div className="page-container">
         <div className="flex h-18 items-center justify-between gap-6">
           <Link to="/" className="flex shrink-0 items-center gap-2.5 transition-all duration-300 hover:opacity-90 hover:scale-[1.02] active:scale-[0.98]">
-            <motion.span 
-              className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl"
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-            >
-              Royal Focus
-            </motion.span>
+            <span className="font-display text-xl font-extrabold tracking-tight text-white sm:text-2xl">Royal Focus</span>
           </Link>
 
           <form onSubmit={handleSearch} className="hidden flex-1 max-w-md mx-6 lg:mx-10 lg:block">
@@ -58,47 +51,30 @@ export default function Header() {
 
           <nav className="flex items-center gap-0.5 shrink-0">
             <div className="relative hidden lg:block">
-              <motion.button
+              <button
                 type="button"
                 onMouseEnter={() => setCategoriesOpen(true)}
                 onMouseLeave={() => setCategoriesOpen(false)}
                 className="flex items-center gap-1.5 rounded-lg px-4 py-2.5 text-sm font-semibold text-surface-300 hover:text-white hover:bg-surface-900/50 transition-colors duration-200"
-                whileHover={{ backgroundColor: 'rgba(15, 23, 42, 0.5)' }}
               >
                 Categories
-                <motion.svg 
-                  className="h-4 w-4 text-surface-400"
-                  fill="none" 
-                  stroke="currentColor" 
-                  viewBox="0 0 24 24"
-                  animate={{ rotate: categoriesOpen ? 180 : 0 }}
-                  transition={{ duration: 0.2 }}
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                </motion.svg>
-              </motion.button>
+                <svg className={`h-4 w-4 text-surface-400 transition-transform duration-200 ${categoriesOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+              </button>
               {categoriesOpen && categories.length > 0 && (
-                <motion.div
-                  className="absolute left-0 top-full mt-1.5 w-56 rounded-xl border border-surface-800/90 bg-surface-950/95 py-2 shadow-lg z-50 overflow-hidden"
+                <div
+                  className="absolute left-0 top-full mt-1.5 w-56 rounded-xl border border-surface-800/90 bg-surface-950/95 py-2 shadow-lg z-50 animate-slide-down overflow-hidden"
                   onMouseEnter={() => setCategoriesOpen(true)}
                   onMouseLeave={() => setCategoriesOpen(false)}
-                  initial="hidden"
-                  animate="visible"
-                  variants={menuVariants}
                 >
-                  <motion.div variants={menuItemVariants}>
-                    <Link to="/products" className="block px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-surface-900/70 transition-colors duration-150" onClick={() => setCategoriesOpen(false)}>
-                      All products
-                    </Link>
-                  </motion.div>
+                  <Link to="/products" className="block px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-surface-900/70 transition-colors duration-150" onClick={() => setCategoriesOpen(false)}>
+                    All products
+                  </Link>
                   {categories.map((c) => (
-                    <motion.div key={c._id} variants={menuItemVariants}>
-                      <Link to={`/category/${c.slug}`} className="block px-4 py-2.5 text-sm text-surface-300 hover:bg-surface-900/70 hover:text-white transition-colors duration-150" onClick={() => setCategoriesOpen(false)}>
-                        {c.name}
-                      </Link>
-                    </motion.div>
+                    <Link key={entityId(c)} to={`/category/${c.slug}`} className="block px-4 py-2.5 text-sm text-surface-300 hover:bg-surface-900/70 hover:text-white transition-colors duration-150" onClick={() => setCategoriesOpen(false)}>
+                      {c.name}
+                    </Link>
                   ))}
-                </motion.div>
+                </div>
               )}
             </div>
 
@@ -113,77 +89,41 @@ export default function Header() {
             )}
 
             <Link to="/cart" className="relative flex items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold text-surface-300 hover:bg-surface-900/50 hover:text-white transition-colors duration-200">
-              <motion.svg 
-                className="h-5 w-5" 
-                fill="none" 
-                stroke="currentColor" 
-                viewBox="0 0 24 24"
-                whileHover={{ scale: 1.1 }}
-                whileTap={{ scale: 0.95 }}
-              >
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </motion.svg>
+              <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" /></svg>
               <span className="hidden sm:inline">Cart</span>
               {itemCount > 0 && (
-                <motion.span 
-                  className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary-600 px-1.5 text-[10px] font-bold text-white"
-                  initial={{ scale: 0 }}
-                  animate={{ scale: 1 }}
-                  key={itemCount}
-                >
+                <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-[20px] items-center justify-center rounded-full bg-primary-600 px-1.5 text-[10px] font-bold text-white animate-scale-in">
                   {itemCount > 99 ? '99+' : itemCount}
-                </motion.span>
+                </span>
               )}
             </Link>
 
             <div className="relative ml-1">
               {user ? (
                 <>
-                  <motion.button
+                  <button
                     type="button"
                     onClick={() => { setAccountOpen(!accountOpen); setShopOpen(false); }}
                     className="flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-surface-300 hover:bg-surface-900/50 hover:text-white transition-colors duration-200"
-                    whileHover={{ scale: 1.02 }}
-                    whileTap={{ scale: 0.95 }}
                   >
                     <span className="hidden sm:inline max-w-[100px] truncate">{user.name?.split(' ')[0]}</span>
-                    <motion.span 
-                      className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700"
-                      whileHover={{ scale: 1.1 }}
-                    >
+                    <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary-100 text-sm font-bold text-primary-700">
                       {(user.name?.[0] ?? 'U').toUpperCase()}
-                    </motion.span>
-                  </motion.button>
+                    </span>
+                  </button>
                   {accountOpen && (
                     <>
                       <div className="fixed inset-0 z-40" onClick={() => setAccountOpen(false)} />
-                      <motion.div 
-                        className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-surface-800 bg-surface-950 py-2 shadow-lg z-50 overflow-hidden"
-                        initial="hidden"
-                        animate="visible"
-                        variants={menuVariants}
-                      >
-                        <motion.div variants={menuItemVariants}>
-                          <Link to="/account" className="block px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-surface-900/70 transition-colors duration-150" onClick={() => setAccountOpen(false)}>Account</Link>
-                        </motion.div>
-                        <motion.div variants={menuItemVariants}>
-                          <Link to="/account/orders" className="block px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-surface-900/70 transition-colors duration-150" onClick={() => setAccountOpen(false)}>Orders</Link>
-                        </motion.div>
+                      <div className="absolute right-0 top-full mt-1.5 w-52 rounded-xl border border-surface-800 bg-surface-950 py-2 shadow-lg z-50 animate-slide-down overflow-hidden">
+                        <Link to="/account" className="block px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-surface-900/70 transition-colors duration-150" onClick={() => setAccountOpen(false)}>Account</Link>
+                        <Link to="/account/orders" className="block px-4 py-2.5 text-sm font-medium text-white/90 hover:bg-surface-900/70 transition-colors duration-150" onClick={() => setAccountOpen(false)}>Orders</Link>
                         {user.role === 'admin' && (
-                          <motion.div variants={menuItemVariants}>
-                            <Link to="/admin" className="block px-4 py-2.5 text-sm font-semibold text-primary-300 hover:bg-primary-500/15 transition-colors duration-150" onClick={() => setAccountOpen(false)}>Admin</Link>
-                          </motion.div>
+                          <Link to="/admin" className="block px-4 py-2.5 text-sm font-semibold text-primary-300 hover:bg-primary-500/15 transition-colors duration-150" onClick={() => setAccountOpen(false)}>Admin</Link>
                         )}
-                        <motion.button 
-                          type="button" 
-                          onClick={() => { logout(); setAccountOpen(false); navigate('/'); }}
-                          className="block w-full px-4 py-2.5 text-left text-sm font-medium text-white/90 hover:bg-surface-900/70 transition-colors duration-150"
-                          variants={menuItemVariants}
-                          whileHover={{ paddingLeft: '1.25rem' }}
-                        >
+                        <button type="button" onClick={() => { logout(); setAccountOpen(false); navigate('/'); }} className="block w-full px-4 py-2.5 text-left text-sm font-medium text-white/90 hover:bg-surface-900/70 transition-colors duration-150">
                           Sign out
-                        </motion.button>
-                      </motion.div>
+                        </button>
+                      </div>
                     </>
                   )}
                 </>
@@ -211,40 +151,17 @@ export default function Header() {
       </div>
 
       <div className="lg:hidden border-t border-surface-700/70">
-        <motion.button 
-          type="button" 
-          onClick={() => { setShopOpen(!shopOpen); setAccountOpen(false); }} 
-          className="flex w-full items-center justify-between px-4 py-3.5 text-sm font-semibold text-surface-300 bg-surface-900/30 hover:bg-surface-900/50 transition-colors duration-200"
-          whileHover={{ backgroundColor: 'rgba(15, 23, 42, 0.5)' }}
-        >
+        <button type="button" onClick={() => { setShopOpen(!shopOpen); setAccountOpen(false); }} className="flex w-full items-center justify-between px-4 py-3.5 text-sm font-semibold text-surface-300 bg-surface-900/30 hover:bg-surface-900/50 transition-colors duration-200">
           Shop by category
-          <motion.svg 
-            className="h-4 w-4 text-surface-400"
-            fill="none" 
-            stroke="currentColor" 
-            viewBox="0 0 24 24"
-            animate={{ rotate: shopOpen ? 180 : 0 }}
-            transition={{ duration: 0.2 }}
-          >
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-          </motion.svg>
-        </motion.button>
+          <svg className={`h-4 w-4 text-surface-400 transition-transform duration-200 ${shopOpen ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" /></svg>
+        </button>
         {shopOpen && (
-          <motion.div 
-            className="border-t border-surface-800 bg-surface-950 px-4 py-3"
-            initial="hidden"
-            animate="visible"
-            variants={menuVariants}
-          >
-            <motion.div variants={menuItemVariants}>
-              <Link to="/products" className="block py-2.5 text-sm font-medium text-white/90 hover:bg-surface-900/70 hover:text-primary-200 transition-colors duration-150" onClick={() => setShopOpen(false)}>All products</Link>
-            </motion.div>
+          <div className="border-t border-surface-800 bg-surface-950 px-4 py-3">
+            <Link to="/products" className="block py-2.5 text-sm font-medium text-white/90 hover:bg-surface-900/70 hover:text-primary-200 transition-colors duration-150" onClick={() => setShopOpen(false)}>All products</Link>
             {categories.map((c) => (
-              <motion.div key={c._id} variants={menuItemVariants}>
-                <Link to={`/category/${c.slug}`} className="block py-2.5 text-sm text-surface-300 hover:bg-surface-900/70 hover:text-white transition-colors duration-150" onClick={() => setShopOpen(false)}>{c.name}</Link>
-              </motion.div>
+              <Link key={entityId(c)} to={`/category/${c.slug}`} className="block py-2.5 text-sm text-surface-300 hover:bg-surface-900/70 hover:text-white transition-colors duration-150" onClick={() => setShopOpen(false)}>{c.name}</Link>
             ))}
-          </motion.div>
+          </div>
         )}
       </div>
     </header>

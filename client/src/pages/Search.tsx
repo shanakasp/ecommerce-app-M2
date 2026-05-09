@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { getProducts } from '../api/client';
 import ProductCard from '../components/ProductCard';
+import { entityId } from '../lib/entityId';
 import type { PaginatedProducts } from '../types';
 
 export default function Search() {
@@ -47,7 +48,7 @@ export default function Search() {
       {!loading && data.products.length > 0 && (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {data.products.map((product) => (
-            <ProductCard key={product._id} product={product} />
+            <ProductCard key={entityId(product)} product={product} />
           ))}
         </div>
       )}

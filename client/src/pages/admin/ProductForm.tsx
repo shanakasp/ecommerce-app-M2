@@ -2,6 +2,7 @@ import { useState, useEffect, FormEvent } from 'react';
 import { useNavigate, useParams, Link } from 'react-router-dom';
 import { getProductById, getCategories, adminGetBrands, adminCreateProduct, adminUpdateProduct } from '../../api/client';
 import ImageUploadField from '../../components/admin/ImageUploadField';
+import { entityId } from '../../lib/entityId';
 import type { Product, Category } from '../../types';
 import type { Brand } from '../../api/client';
 
@@ -39,8 +40,10 @@ export default function ProductForm() {
     }
     getProductById(id!)
       .then((p) => {
-        const catId = typeof p.category === 'object' && p.category && '_id' in p.category ? (p.category as { _id: string })._id : (p.category as string) ?? '';
-        const brandId = typeof p.brand === 'object' && p.brand && '_id' in p.brand ? (p.brand as { _id: string })._id : (p.brand as string) ?? '';
+        const catObj = typeof p.category === 'object' && p.category ? p.category : null;
+        const catId = catObj ? entityId(catObj as { id?: string; _id?: string }) : (p.category as string) ?? '';
+        const brandObj = typeof p.brand === 'object' && p.brand ? p.brand : null;
+        const brandId = brandObj ? entityId(brandObj as { id?: string; _id?: string }) : (p.brand as string) ?? '';
         setForm({
           name: p.name ?? '',
           slug: p.slug ?? '',
@@ -171,14 +174,14 @@ export default function ProductForm() {
             <label className="block text-sm font-medium text-surface-700">Category</label>
             <select value={form.category} onChange={(e) => setForm((f) => ({ ...f, category: e.target.value }))} className="input mt-1 w-full">
               <option value="">None</option>
-              {categories.map((c) => <option key={c._id} value={c._id}>{c.name}</option>)}
+              {categories.map((c) => <option key={entityId(c)} value={entityId(c)}>{c.name}</option>)}
             </select>
           </div>
           <div>
             <label className="block text-sm font-medium text-surface-700">Brand</label>
             <select value={form.brand} onChange={(e) => setForm((f) => ({ ...f, brand: e.target.value }))} className="input mt-1 w-full">
               <option value="">None</option>
-              {brands.map((b) => <option key={b._id} value={b._id}>{b.name}</option>)}
+              {brands.map((b) => <option key={entityId(b)} value={entityId(b)}>{b.name}</option>)}
             </select>
           </div>
         </div>

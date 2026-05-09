@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { getWishlist, removeFromWishlist } from '../api/client';
 import { useAuth } from '../context/AuthContext';
 import ProductCard from '../components/ProductCard';
+import { entityId } from '../lib/entityId';
 import type { Product } from '../types';
 
 export default function Wishlist() {
@@ -21,7 +22,7 @@ export default function Wishlist() {
   const handleRemove = async (productId: string) => {
     try {
       await removeFromWishlist(productId);
-      setProducts((prev) => prev.filter((p) => p._id !== productId));
+      setProducts((prev) => prev.filter((p) => entityId(p) !== productId));
     } catch (e) {
       console.error(e);
     }
@@ -62,10 +63,10 @@ export default function Wishlist() {
       ) : (
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {products.map((product) => (
-            <div key={product._id} className="relative">
+            <div key={entityId(product)} className="relative">
               <button
                 type="button"
-                onClick={() => handleRemove(product._id)}
+                onClick={() => handleRemove(entityId(product))}
                 className="absolute right-2 top-2 z-10 rounded-full bg-white/90 p-2 shadow hover:bg-red-50 hover:text-red-600"
                 aria-label="Remove from wishlist"
               >
