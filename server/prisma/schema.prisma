@@ -1,0 +1,266 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  customer
+  admin
+}
+
+enum OrderStatus {
+  pending
+  paid
+  shipped
+  delivered
+  cancelled
+}
+
+enum CampaignType {
+  banner
+  email
+}
+
+enum DiscountType {
+  percentage
+  fixed
+}
+
+enum ReturnStatus {
+  requested
+  approved
+  refunded
+  rejected
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  password  String
+  avatar    String?
+  role      UserRole @default(customer)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  addresses  Address[]
+  wishlists  Wishlist[]
+  orders     Order[]
+  reviews    Review[]
+}
+
+model Address {
+  id         String  @id @default(cuid())
+  label      String  @default("Home")
+  fullName   String
+  phone      String?
+  address    String
+  city       String
+  state      String?
+  postalCode String
+  country    String
+  isDefault  Boolean @default(false)
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Category {
+  id        String   @id @default(cuid())
+  name      String   @unique
+  slug      String   @unique
+  image     String   @default("")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  products Product[]
+}
+
+model Brand {
+  id          String   @id @default(cuid())
+  name        String
+  slug        String   @unique
+  description String   @default("")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id             String   @id @default(cuid())
+  name           String
+  slug           String   @unique
+  description    String
+  price          Float
+  compareAtPrice Float?
+  image          String   @default("")
+  images         String[]
+  inStock        Boolean  @default(true)
+  featured       Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  brandId String?
+  brand   Brand? @relation(fields: [brandId], references: [id], onDelete: SetNull)
+
+  orderItems OrderItem[]
+  reviews    Review[]
+  wishlists  Wishlist[]
+}
+
+model Wishlist {
+  userId    String
+  productId String
+  createdAt DateTime @default(now())
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@id([userId, productId])
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderId         String      @unique
+  subtotal        Float
+  shipping        Float       @default(0)
+  tax             Float       @default(0)
+  total           Float
+  status          OrderStatus @default(pending)
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+  shippingFullName String
+  shippingEmail    String
+  shippingAddress  String
+  shippingCity     String
+  shippingPostalCode String
+  shippingCountry    String
+
+  userId String?
+  user   User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  items   OrderItem[]
+  returns Return[]
+}
+
+model OrderItem {
+  id       String @id @default(cuid())
+  name     String
+  price    Float
+  quantity Int
+  image    String?
+
+  orderId String
+  order   Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  name      String
+  rating    Int
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+}
+
+model Content {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  body            String
+  metaDescription String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model Campaign {
+  id        String       @id @default(cuid())
+  name      String
+  type      CampaignType @default(banner)
+  content   String       @default("")
+  startDate DateTime?
+  endDate   DateTime?
+  active    Boolean      @default(true)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+}
+
+model Discount {
+  id         String       @id @default(cuid())
+  code       String       @unique
+  type       DiscountType
+  value      Float
+  minOrder   Float?
+  expiresAt  DateTime?
+  usageLimit Int?
+  usedCount  Int          @default(0)
+  active     Boolean      @default(true)
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+}
+
+model Return {
+  id        String       @id @default(cuid())
+  orderId   String
+  status    ReturnStatus @default(requested)
+  notes     String?
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  orderRefId String
+  orderRef   Order @relation(fields: [orderRefId], references: [id], onDelete: Cascade)
+
+  items ReturnItem[]
+}
+
+model ReturnItem {
+  id          String @id @default(cuid())
+  productName String
+  quantity    Int
+  reason      String
+
+  returnId String
+  return   Return @relation(fields: [returnId], references: [id], onDelete: Cascade)
+}
+
+model Settings {
+  id              String   @id @default(cuid())
+  storeName       String   @default("My Store")
+  supportEmail    String   @default("")
+  currency        String   @default("USD")
+  notifyOnOrder   Boolean  @default(true)
+  notifyOnNewUser Boolean  @default(false)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+model ShippingOption {
+  id           String   @id @default(cuid())
+  name         String
+  price        Float    @default(0)
+  minOrder     Float?
+  description  String   @default("")
+  estimatedDays String  @default("")
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
